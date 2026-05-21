@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You 📸</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --cam-silver: #d1d5db;
+            --screen-blue: #0ea5e9;
+            --accent-red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            color: #fff;
+        }
+
+        /* Digicam Body Container */
+        .digicam-container {
+            width: 100%;
+            max-width: 760px;
+            background: linear-gradient(145deg, #e2e8f0, #cbd5e1);
+            border-radius: 24px;
+            padding: 15px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), inset 0 -4px 8px rgba(0,0,0,0.2);
+            border: 4px solid #94a3b8;
+            position: relative;
+        }
+
+        /* Camera Top Indicators */
+        .camera-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #475569;
+            font-weight: bold;
+            font-size: 12px;
+            padding: 0 5px;
+        }
+
+        /* LCD Screen */
+        .lcd-screen {
+            background-color: #000;
+            border: 6px solid #334155;
+            border-radius: 12px;
+            height: 80vh;
+            max-height: 480px;
+            min-height: 420px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Screen UI Overlays */
+        .screen-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+            font-size: 11px;
+            color: #4ade80;
+            pointer-events: none;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            height: 100%;
+            width: 100%;
+            padding: 15px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            overflow-y: auto;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* --- SCREEN 1: LOCKSCREEN RESPONSIVE --- */
+        .lock-layout {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: space-around;
+            gap: 15px;
+            padding-top: 15px;
+        }
+
+        .polaroid-frame {
+            background: white;
+            padding: 10px 10px 24px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transform: rotate(-2deg);
+            width: 180px;
+            flex-shrink: 0;
+        }
+
+        .polaroid-frame img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+
+        .keypad-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 280px;
+            width: 100%;
+        }
+
+        .passcode-display {
+            background: #222;
+            border: 2px solid #555;
+            color: #4ade80;
+            font-size: 20px;
+            letter-spacing: 8px;
+            padding: 4px;
+            width: 140px;
+            text-align: center;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            height: 36px;
+            line-height: 26px;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .key-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.1s;
+            box-shadow: 0 3px #1e293b;
+        }
+
+        .key-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px #1e293b;
+        }
+
+        /* --- SCREEN 2: APOLOGY --- */
+        .apology-text {
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #fff;
+            padding: 0 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            position: relative;
+            height: 60px;
+            align-items: center;
+        }
+
+        .choice-btn {
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-yes { background-color: #4ade80; color: black; }
+        .btn-no { background-color: #f87171; color: white; position: relative; transition: transform 0.1s ease; }
+
+        /* --- SCREEN 3: GALLERY RESPONSIVE --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            height: calc(100% - 25px);
+            overflow-y: auto;
+            padding-bottom: 10px;
+        }
+
+        .gallery-item {
+            background: #1e293b;
+            border: 2px dashed #475569;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            border-color: var(--screen-blue);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 95px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .gallery-item p {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        /* Responsive Modal View */
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal img { max-width: 100%; max-height: 55%; border-radius: 8px; object-fit: contain; }
+        .modal p { margin-top: 12px; text-align: center; color: #cbd5e1; font-size: 13px; max-width: 90%; line-height: 1.4; overflow-y: auto; max-height: 25%; }
+        .close-modal {
+            margin-top: 12px;
+            background: #ef4444; color: white; border: none;
+            padding: 8px 18px; border-radius: 4px; cursor: pointer;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        /* 📱 RESPONSIVE MEDIA QUERIES FOR MOBILE DEVICES */
+        @media (max-width: 540px) {
+            .lock-layout {
+                flex-direction: column;
+                justify-content: flex-start;
+                gap: 10px;
+                padding-top: 20px;
+            }
+
+            .polaroid-frame {
+                width: 130px;
+                padding: 6px 6px 16px 6px;
+                transform: rotate(0deg);
+            }
+
+            .polaroid-frame img {
+                height: 90px;
+            }
+
+            .passcode-display {
+                font-size: 16px;
+                height: 30px;
+                line-height: 22px;
+                margin-bottom: 6px;
+                width: 125px;
+            }
+
+            .key-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 14px;
+            }
+
+            #error-msg {
+                font-size: 10px !important;
+                margin-top: 4px;
+                width: 100% !important;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .apology-text {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="digicam-container">
+        <div class="camera-header">
+            <span>✨ DIGI-MEMORIES V1.0</span>
+            <span>🟢 SD_CARD_OK</span>
+        </div>
+
+        <div class="lcd-screen">
+            <div class="screen-overlay">
+                <div>⚫ REC 00:24</div>
+                <div>🔋 99%</div>
+            </div>
+
+            <div id="page1" class="page active">
+                <div class="lock-layout">
+                    <div class="polaroid-frame">
+                        <img src="img/her.jpg" alt="Us">
+                    </div>
+                    
+                    <div class="keypad-container">
+                        <p style="margin-bottom: 6px; color: #94a3b8; font-size: 11px; font-weight: bold; text-align: center;">Hint: date of our birthday</p>
+                        <div class="passcode-display" id="pinDisplay"></div>
+                        
+                        <div class="keypad">
+                            <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+                            <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+                            <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+                            <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+                            <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
+                            <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+                            <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
+                            <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
+                            <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+                            <button type="button" class="key-btn" style="background:#ef4444;" onclick="clearPin()">C</button>
+                            <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
+                            <button type="button" class="key-btn" style="background:#4ade80; color:black;" onclick="checkPin()">✔</button>
+                        </div>
+                        <p id="error-msg" style="color: #f87171; font-size: 11px; margin-top: 6px; text-align: center; width: 260px; line-height: 1.2; min-height: 30px;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page2" class="page">
+                <div class="apology-text">
+                    <p>I am incredibly sorry... 😔</p>
+                    <p style="font-size: 14px; margin-top: 8px; color: #94a3b8;">Can you please forgive me and unlock your special digicam gift box?</p>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="choice-btn btn-yes" onclick="goToPage(3)">YES</button>
+                    <button type="button" class="choice-btn btn-no" id="noBtn" onmouseover="dodgeButton()" onclick="dodgeButton()">NO</button>
+                </div>
+            </div>
+
+            <div id="page3" class="page">
+                <p style="color:#0ea5e9; font-weight:bold; width:100%; text-align:left; margin-bottom: 8px; font-size: 12px;">📂 RECENT_MEMORIES/</p>
+                <div class="gallery-grid">
+                    
+                    <div class="gallery-item" onclick="openModal('img/bw.jpg', 'Remember thisssss day? We wathced moviesss headd onn headd slighlyy touchingg handss and we were so happyyiiee. I wishhh we couldd go backk to thatt momenttt and liveeee thattt againnn!!💓.')">
+                        <img src="img/bw.jpg" alt="Memory 1">
+                        <p>📸 DSC_001.JPG</p>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('img/IMG20260416145303.jpg', 'A littlee reminderrr of how muchhhh you meannnnn to meeee. I hateee when we are nott okayy, and I wanttt to fixxx this completelyyy.')">
+                        <img src="img/IMG20260416145303.jpg" alt="Memory 2">
+                        <p>📸 DSC_002.JPG</p>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('img/smile.jpg', 'Myyyy favoriteeeee pictureee of youuuuuuu 😋. Yourrrr smileeee shiness brighterrrr thannn any cameraaa flashh ever couldd.💓')">
+                        <img src="img/smile.jpg" alt="Memory 3">
+                        <p>📸 DSC_003.JPG</p>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('img/beg.png', 'I am so lucky to have you Sweetaaa!!✨. I am deeply sorry for my mistake, and I promise to listen better, understand more, and keep your heart safe. Please forgive me? ❤️')">
+                        <div style="height:95px; background:#334155; display:flex; align-items:center; justify-content:center; border-radius:4px; font-size:24px;">✉️</div>
+                        <p>📝 READ_ME.TXT</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="galleryModal" class="modal">
+                <img id="modalImg" src="" alt="View" style="display: none;">
+                <p id="modalText"></p>
+                <button type="button" class="close-modal" onclick="closeModal()">BACK TO MENU</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_PIN = "1320"; 
+        let currentPin = "";
+        let wrongAttempts = 0; 
+
+        function pressKey(num) {
+            if(currentPin.length < 4) {
+                currentPin += num;
+                document.getElementById('pinDisplay').innerText = "*".repeat(currentPin.length);
+            }
+        }
+
+        function clearPin() {
+            currentPin = "";
+            document.getElementById('pinDisplay').innerText = "";
+        }
+
+        function checkPin() {
+            if(currentPin === CORRECT_PIN) {
+                goToPage(2);
+            } else {
+                wrongAttempts++;
+                const errorElement = document.getElementById('error-msg');
+                
+                if (wrongAttempts >= 2) {
+                    errorElement.innerText = "Oppss!! I'm really sorry it's my fault I can't explain you correctly. The pass is - 1320.😉";
+                } else {
+                    errorElement.innerText = "INVALID PIN. TRY AGAIN.";
+                }
+                
+                currentPin = "";
+                document.getElementById('pinDisplay').innerText = "";
+            }
+        }
+
+        function goToPage(pageNum) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById('page' + pageNum).classList.add('active');
+        }
+
+        function dodgeButton() {
+            const btn = document.getElementById('noBtn');
+            btn.innerText = "Pretty Please?🥺";
+            
+            const x = Math.random() * 100 - 50;
+            const y = Math.random() * 50 - 25;
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        function openModal(imgSrc, textContent) {
+            const modalImg = document.getElementById('modalImg');
+            if(imgSrc) {
+                modalImg.src = imgSrc;
+                modalImg.style.display = 'block';
+            } else {
+                modalImg.style.display = 'none';
+            }
+            document.getElementById('modalText').innerText = textContent;
+            document.getElementById('galleryModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('galleryModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
